@@ -7,7 +7,13 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!!**/dist", "!!**/*.test.*", "!!playground"]
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/*.test.*",
+      "!!playground",
+      "!!src/vendor"
+    ]
   },
   "formatter": {
     "enabled": true,

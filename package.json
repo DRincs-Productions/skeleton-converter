@@ -1,6 +1,6 @@
 {
   "name": "@drincs/assetpack-plugin-skeleton",
-  "description": "A new game project",
+  "description": "AssetPack plugin that converts 2D skeleton animation files (DragonBones _ske.json + _tex.json) into a Spine-style skeleton JSON and an atlas",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -39,26 +39,29 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
-    "jsdom": "^27.4.0",
-    "ts-node": "^10.9.2",
     "tsup": "^9.0.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.13.1",
     "typescript": "^6.0.3",
-    "vite": "^8.0.10",
-    "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.5",
+    "@assetpack/core": "^1.7.0"
   },
   "peerDependencies": {
-    "@drincs/pixi-vn": ">=1.9.0"
+    "@assetpack/core": ">=1.0.0"
   },
   "keywords": [
-    "game",
-    "js",
-    "novel",
+    "assetpack",
+    "assetpack-plugin",
     "pixi",
     "pixi-vn",
-    "visual",
-    "visual-novel"
-  ]
+    "skeleton",
+    "dragonbones",
+    "spine",
+    "rigby2d"
+  ],
+  "peerDependenciesMeta": {
+    "@assetpack/core": {
+      "optional": true
+    }
+  }
 }

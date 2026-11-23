@@ -1,25 +1,28 @@
-# Pixi’VN Library Template (tsup + Vitest)
+# @drincs/assetpack-plugin-skeleton
 
-This is a template repository for creating visual novel libraries using PixiJS, bundled with `tsup` and tested with `Vitest`. It provides a basic structure to get you started quickly with your own Pixi’VN library.
+An [AssetPack](https://pixijs.io/assetpack/) plugin that converts 2D skeleton animation files PixiJS runtimes cannot read into plain ones.
 
-## Features
+| Input | Output |
+| --- | --- |
+| `hero_ske.json` + `hero_tex.json` (DragonBones) | `hero.json` (Spine-style skeleton) + `hero.atlas` |
 
-- TypeScript support for type safety and modern JavaScript features.
-- Bundling with `tsup` for efficient and optimized builds.
-- Testing with `Vitest` for reliable and maintainable code.
-- Pre-configured scripts for building and testing your library.
-- Post-build script to replace Pixi.js imports with Pixi’VN compatible imports.
-- Ready-to-use `package.json` with essential dependencies and configurations.
-- Example source files to demonstrate library structure and usage.
-- GitHub Actions workflow for automated testing on push and pull requests.
-- ESLint configuration for maintaining code quality and consistency.
-- Prettier configuration for consistent code formatting.
-- .gitignore file to exclude unnecessary files from version control.
+The `_tex.json` is consumed and the image it points to stays as the atlas page. Armatures shown inside slots (weapons, effects) are flattened into the converted one. Anything that cannot be converted exactly is dropped, so check the result in your runtime (for example [Rigby2D](https://rigby2d.com)).
 
-## How build
+`@assetpack/core` is an optional peer dependency.
 
-To build the library, run the following command:
+```ts
+// assetpack.config.js
+import { json } from "@assetpack/core/json";
+import { pixiManifest } from "@assetpack/core/manifest";
+import { skeleton } from "@drincs/assetpack-plugin-skeleton";
 
-```bash
-npm run build
+export default {
+    entry: "./raw",
+    output: "./public",
+    pipes: [skeleton(), json(), pixiManifest()],
+};
 ```
+
+Options: `armatureName` (the armature to convert when a file has several) and `indent` (default `0`, compact). Add the `nc` tag to a file name (`hero_ske{nc}.json`) to leave it as it is.
+
+The conversion code comes from Rigby2D (MIT OR Apache-2.0); see `src/vendor/`.

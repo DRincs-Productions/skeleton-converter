@@ -2,7 +2,8 @@ import { defineConfig } from "tsup";
 
 export default defineConfig([
     {
-        target: "es2020",
+        target: "es2022",
+        platform: "node",
         entry: {
             index: "src/index.ts",
         },
@@ -10,10 +11,10 @@ export default defineConfig([
         dts: true,
         treeshake: true,
         clean: false,
-        minify: true,
+        minify: false,
         bundle: true,
         skipNodeModulesBundle: false,
-        external: ["@drincs/pixi-vn", "pixi.js"],
+        external: ["@assetpack/core"],
         outExtension({ format }) {
             return {
                 js: format === "esm" ? ".mjs" : ".cjs",
