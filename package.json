@@ -1,6 +1,6 @@
 {
-  "name": "@drincs/assetpack-plugin-skeleton",
-  "description": "AssetPack plugin that converts 2D skeleton animation files (DragonBones _ske.json + _tex.json) into a Spine-style skeleton JSON and an atlas",
+  "name": "@drincs/skeleton-converter",
+  "description": "Node converter for 2D skeleton animation files (DragonBones to Spine-style JSON + atlas, readable by Rigby2D and Spine runtimes), with an AssetPack plugin submodule",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -35,6 +35,12 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs",
       "default": "./dist/index.mjs"
+    },
+    "./assetpack": {
+      "types": "./dist/assetpack.d.ts",
+      "import": "./dist/assetpack.mjs",
+      "require": "./dist/assetpack.cjs",
+      "default": "./dist/assetpack.mjs"
     }
   },
   "devDependencies": {
@@ -52,11 +58,24 @@
   "keywords": [
     "assetpack",
     "assetpack-plugin",
+    "converter",
+    "dragonbones",
     "pixi",
     "pixi-vn",
+    "rigby2d",
     "skeleton",
-    "dragonbones",
-    "spine",
-    "rigby2d"
-  ]
+    "spine"
+  ],
+  "typesVersions": {
+    "*": {
+      "assetpack": [
+        "./dist/assetpack.d.ts"
+      ]
+    }
+  },
+  "peerDependenciesMeta": {
+    "@assetpack/core": {
+      "optional": true
+    }
+  }
 }

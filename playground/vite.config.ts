@@ -7,7 +7,8 @@ export default defineConfig({
     plugins: [react(), vitePluginPixivn({ testing: true })],
     resolve: {
         alias: {
-            "@drincs/assetpack-plugin-skeleton": resolve(__dirname, "../src/index.ts"),
+            "@drincs/skeleton-converter/assetpack": resolve(__dirname, "../src/assetpack/index.ts"),
+            "@drincs/skeleton-converter": resolve(__dirname, "../src/index.ts"),
             // needed for the library's internal "@/" imports (e.g. "@/functions/...")
             "@": resolve(__dirname, "../src"),
         },

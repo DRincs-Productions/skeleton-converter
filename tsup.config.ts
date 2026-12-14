@@ -6,6 +6,7 @@ export default defineConfig([
         platform: "node",
         entry: {
             index: "src/index.ts",
+            assetpack: "src/assetpack/index.ts",
         },
         format: ["cjs", "esm"],
         dts: true,

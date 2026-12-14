@@ -1,9 +1,20 @@
 import { type AssetPipe, checkExt, createNewAssetAt } from "@assetpack/core";
-import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { dragonBonesToSkeleton, isDragonBones, isDragonBonesAtlas } from "./vendor/dragonbones.js";
+import {
+    assertSkeletonTarget,
+    detectSkeletonFormat,
+    dragonBonesToSpine,
+    findDragonBonesAtlas,
+    isDragonBonesAtlas,
+    type SkeletonTarget,
+} from "../convert";
 
 export interface SkeletonOptions {
+    /**
+     * Format every recognised skeleton is converted to. `rigby2d` and `spine` write the Spine-style
+     * skeleton JSON and atlas; files already in that format are left as they are.
+     * @default "spine"
+     */
+    target?: SkeletonTarget;
     /** Armature to convert when the file has several. @default the main one */
     armatureName?: string;
     /** Space used to indent the written JSON; 0 writes it compact. @default 0 */
@@ -22,15 +33,16 @@ export type SkeletonTags = "nc";
  * `json()` and `pixiManifest()`.
  * @example
  * ```ts
- * import { skeleton } from "@drincs/assetpack-plugin-skeleton";
+ * import { skeleton } from "@drincs/skeleton-converter/assetpack";
  * export default { entry: "./raw", output: "./public", pipes: [skeleton(), json(), pixiManifest()] };
  * ```
  */
 export function skeleton(options: SkeletonOptions = {}): AssetPipe<SkeletonOptions, SkeletonTags> {
+    assertSkeletonTarget(options.target ?? "spine");
     return {
         name: "skeleton",
         folder: false,
-        defaultOptions: { indent: 0, ...options },
+        defaultOptions: { target: "spine", indent: 0, ...options },
         tags: { nc: "nc" },
         test(asset) {
             return !asset.metaData.nc && checkExt(asset.path, ".json");
@@ -43,14 +55,12 @@ export function skeleton(options: SkeletonOptions = {}): AssetPipe<SkeletonOptio
                 return [asset];
             }
             if (isDragonBonesAtlas(parsed)) return []; // consumed together with its _ske.json
-            if (!isDragonBones(parsed)) return [asset];
+            if (detectSkeletonFormat(parsed) !== "dragonbones") return [asset]; // other formats are already readable
 
             const ske = parsed as { name?: string };
-            const tex = await findAtlas(asset.path, ske.name);
+            const tex = await findDragonBonesAtlas(asset.path, ske.name);
             if (!tex) return [asset];
-            const { json, atlas } = dragonBonesToSkeleton(ske, tex, {
-                armatureName: armatureName ?? null,
-            });
+            const { json, atlas } = dragonBonesToSpine(ske, tex, { armatureName });
             const name = asset.filename.replace(/(_ske)?\.json$/i, "");
             const skeletonAsset = createNewAssetAt(asset, `${name}.json`);
             skeletonAsset.buffer = Buffer.from(JSON.stringify(json, null, indent || undefined));
@@ -59,20 +69,4 @@ export function skeleton(options: SkeletonOptions = {}): AssetPipe<SkeletonOptio
             return [skeletonAsset, atlasAsset];
         },
     };
-}
-
-async function findAtlas(skePath: string, name?: string): Promise<object | null> {
-    const candidates = [
-        skePath.replace(/_ske\.json$/i, "_tex.json"),
-        join(dirname(skePath), `${name ?? ""}_tex.json`),
-    ];
-    for (const candidate of candidates) {
-        try {
-            const parsed = JSON.parse(await readFile(candidate, "utf8"));
-            if (isDragonBonesAtlas(parsed)) return parsed;
-        } catch {
-            // try the next candidate
-        }
-    }
-    return null;
 }
