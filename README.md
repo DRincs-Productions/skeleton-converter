@@ -21,32 +21,55 @@ bun add -d skeleton-converter
 
 Spine-style files (`.json` and `.skel`, versions 3.8 to 4.3) need no conversion for Rigby2D: it reads them as they are, so the `rigby2d` target writes the same output as `spine`. A file already in the target format is left untouched. Converting to DragonBones is not supported yet: `target: "dragonbones"` throws.
 
-## Usage
+## API
+
+Import from `skeleton-converter`. Everything runs in Node.
+
+### DragonBones
+
+| Function | What it does |
+| --- | --- |
+| `dragonBonesToSpine(ske, tex, { armatureName? })` | Converts parsed `_ske.json` and `_tex.json` to `{ json, atlas, warnings }`: a Spine-style skeleton (3.8) and the atlas text. |
+| `convertDragonBonesFile(skePath, { outDir?, indent?, armatureName? })` | Same for a file: finds `_tex.json` next to it and writes `<name>.json` and `<name>.atlas` (default folder: the input's). Returns `{ json, atlas, warnings }` with the written paths. Throws when the file is not DragonBones or the `_tex.json` is missing. |
+| `findDragonBonesAtlas(skePath, name?)` | Finds and parses the `_tex.json` of a `_ske.json`, or `null`. |
+| `isDragonBones(obj)`, `isDragonBonesAtlas(obj)` | Whether parsed JSON is DragonBones skeleton data or a DragonBones atlas. |
+
+The `_tex.json` is consumed and the image it points to stays as the atlas page (it is not copied). Armatures shown inside slots (weapons, effects) are flattened into the converted one. Anything that cannot be converted exactly is dropped and listed in `warnings`, so check the result in your runtime.
 
 ```ts
 import { convertDragonBonesFile, dragonBonesToSpine } from "skeleton-converter";
 
-// Files: finds hero_tex.json next to hero_ske.json and writes hero.json and hero.atlas
-await convertDragonBonesFile("raw/hero_ske.json", { outDir: "public/hero" });
-
-// Data already in memory
-const { json, atlas, warnings } = dragonBonesToSpine(ske, tex);
+await convertDragonBonesFile("raw/hero_ske.json", { outDir: "public/hero" }); // hero.json + hero.atlas
+const { json, atlas, warnings } = dragonBonesToSpine(ske, tex); // data already in memory
 ```
+
+### Spine-style versions and formats
+
+| Function | What it does |
+| --- | --- |
+| `convertSkeleton(input, { version?, format?, pretty? })` | Converts Spine-style data (JSON text, object or `.skel` bytes) to another `version` (`3.5` to `4.3`) and/or `format` (`"json"` or `"binary"`). Returns `{ data, report, lossCount }`: the bytes, what was changed and the number of entries that lost data. Without `version`/`format` the source's are kept. |
+| `convertSkeletonFile(file, { version?, format?, pretty?, outDir? })` | Same for a file; writes `<name>.json` or `<name>.skel` and returns `{ path, report, lossCount }`. Throws instead of overwriting the input. |
+| `detectSkeleton(input)` | `{ format, version, major, minor, patch }`; `format` is `"unknown"` for anything that is not Spine-style data. |
+| `detectSkeletonFormat(obj)` | `"dragonbones"`, `"spine"` or `null` for a parsed JSON file. |
 
 ```ts
 import { convertSkeleton, convertSkeletonFile, detectSkeleton } from "skeleton-converter";
 
 await convertSkeletonFile("raw/hero.json", { format: "binary", version: "4.3", outDir: "public" }); // -> hero.skel
 await convertSkeletonFile("raw/hero.skel", { format: "json", version: "4.2", outDir: "public" }); // -> hero.json
-const { data, lossCount } = await convertSkeleton(json, { version: "3.8" }); // bytes + what was lost
+const { data, lossCount } = await convertSkeleton(json, { version: "3.8" });
 await detectSkeleton(data); // { format: "json", version: "3.8.99", ... }
 ```
 
-JSON is the fastest format to read in JavaScript (the browser parser is native) and importable by bundlers; `.skel` is about a third of the size but slower to read. Version and format conversion is done by [`spine-converter`](https://www.npmjs.com/package/spine-converter) (WebAssembly), an optional peer dependency: `npm install spine-converter`. It is under the Spine Runtimes licence, so each user needs a Spine Editor licence; the DragonBones conversion does not need it. Runtime support differs: spine-pixi-v8 reads the `.skel` as 4.3 only, while `@rigby2d/pixi-js` 0.6.x does not read the 4.3 `.skel` that `spine-converter` writes. The JSON works everywhere, so prefer it.
+JSON is the fastest format to read in JavaScript (the browser parser is native) and importable by bundlers; `.skel` is about a third of the size but slower to read. These functions use [`spine-converter`](https://www.npmjs.com/package/spine-converter) (WebAssembly), an optional peer dependency: `npm install spine-converter`. It is under the Spine Runtimes licence, so each user needs a Spine Editor licence; the DragonBones conversion does not need it. Runtime support differs: spine-pixi-v8 reads the `.skel` as 4.3 only, while `@rigby2d/pixi-js` 0.6.x does not read the 4.3 `.skel` that `spine-converter` writes. The JSON works everywhere, so prefer it.
 
-The `_tex.json` is consumed and the image it points to stays as the atlas page. Armatures shown inside slots (weapons, effects) are flattened into the converted one. Anything that cannot be converted exactly is dropped and listed in `warnings`, so check the result in your runtime.
+### Targets
+
+`SKELETON_TARGETS` is `["spine", "rigby2d"]` and `assertSkeletonTarget(target)` throws for anything else (`"dragonbones"` is not supported yet). `rigby2d` and `spine` write the same output, because Rigby2D reads Spine-style files as they are.
 
 ## AssetPack plugin
+
+`skeleton(options)` from `skeleton-converter/assetpack` is an AssetPack pipe. It converts every DragonBones skeleton it finds (`<name>_ske.json` with `<name>_tex.json` next to it) into `<name>.json` and `<name>.atlas`, and leaves all other files untouched. The `_tex.json` is consumed; the image stays. Put the pipe before `json()` and `pixiManifest()`.
 
 ```ts
 // assetpack.config.js
@@ -57,8 +80,18 @@ import { skeleton } from "skeleton-converter/assetpack";
 export default {
     entry: "./raw",
     output: "./public",
-    pipes: [skeleton(), json(), pixiManifest()],
+    pipes: [skeleton({ target: "spine", indent: 2 }), json(), pixiManifest()],
 };
 ```
 
-Options: `target` (the format every recognised skeleton is converted to: `spine` or `rigby2d`, both write the Spine-style JSON and atlas; default `spine`), `armatureName` (the armature to convert when a file has several) and `indent` (default `0`, compact). Add the `nc` tag to a file name (`hero_ske{nc}.json`) to leave it as it is.
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `target` | `"spine"` | Format every recognised skeleton is converted to: `"spine"` or `"rigby2d"` (both write the Spine-style JSON and atlas). Any other value throws when the pipe is created. |
+| `armatureName` | the main armature | Armature to convert when a file has several. |
+| `indent` | `0` | Spaces used to indent the written JSON; `0` writes it compact. |
+
+| Tag | Use |
+| --- | --- |
+| `nc` | Leaves the file as it is: `hero_ske{nc}.json`. |
+
+A DragonBones file without its `_tex.json` is left as it is. Types: `SkeletonOptions`, `SkeletonTags`.
