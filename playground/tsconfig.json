@@ -14,7 +14,7 @@
     "strict": true,
     "types": ["node"],
     "paths": {
-      "my-app-package-name": ["../src/index.ts"],
+      "@drincs/assetpack-plugin-skeleton": ["../src/index.ts"],
       "@/*": ["../src/*"]
     }
   },

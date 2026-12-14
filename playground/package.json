@@ -1,12 +1,16 @@
 {
   "name": "playground",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build"
   },
   "dependencies": {
-    "@drincs/pixi-vn": "^1.8.21"
+    "@drincs/pixi-vn": "^1.10.5",
+    "@tanstack/react-query": "latest",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

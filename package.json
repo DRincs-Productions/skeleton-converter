@@ -22,11 +22,11 @@
     "check": "biome check",
     "format": "biome format --write",
     "test": "vitest",
-    "test:cdn": "npm run build && node scripts/test-pencode-local.mjs",
+    "test:cdn": "bun run build && node scripts/test-pencode-local.mjs",
     "docs": "typedoc",
-    "playground:install": "npm ci -w playground",
-    "playground:dev": "npm run build && npm run dev -w playground",
-    "playground:preview": "npm run build && npm run build -w playground && npm run preview -w playground",
+    "playground:install": "bun install --frozen-lockfile --filter playground",
+    "playground:dev": "bun run build && bun run --filter playground dev",
+    "playground:preview": "bun run build && bun run --filter playground build && bun run --filter playground preview",
     "skills:validate": "node scripts/validate-skills.mjs"
   },
   "exports": {
@@ -38,7 +38,7 @@
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.14",
+    "@biomejs/biome": "latest",
     "tsup": "^9.0.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.13.1",
@@ -58,10 +58,5 @@
     "dragonbones",
     "spine",
     "rigby2d"
-  ],
-  "peerDependenciesMeta": {
-    "@assetpack/core": {
-      "optional": true
-    }
-  }
+  ]
 }

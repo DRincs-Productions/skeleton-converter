@@ -8,8 +8,6 @@ An [AssetPack](https://pixijs.io/assetpack/) plugin that converts 2D skeleton an
 
 The `_tex.json` is consumed and the image it points to stays as the atlas page. Armatures shown inside slots (weapons, effects) are flattened into the converted one. Anything that cannot be converted exactly is dropped, so check the result in your runtime (for example [Rigby2D](https://rigby2d.com)).
 
-`@assetpack/core` is an optional peer dependency.
-
 ```ts
 // assetpack.config.js
 import { json } from "@assetpack/core/json";
