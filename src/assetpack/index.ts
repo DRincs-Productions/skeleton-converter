@@ -33,7 +33,7 @@ export type SkeletonTags = "nc";
  * `json()` and `pixiManifest()`.
  * @example
  * ```ts
- * import { skeleton } from "@drincs/skeleton-converter/assetpack";
+ * import { skeleton } from "skeleton-converter/assetpack";
  * export default { entry: "./raw", output: "./public", pipes: [skeleton(), json(), pixiManifest()] };
  * ```
  */

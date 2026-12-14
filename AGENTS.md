@@ -17,6 +17,15 @@ bun run test
 The project also provides `bun run build`, `bun run lint`, and `bun run check` for build and code
 quality checks. Keep tests focused on the library behavior rather than the example application.
 
+## Performance and timing
+
+Conversion time matters as much as correctness. `tests/performance.test.ts` measures every
+conversion step (median and slowest of 20 runs, after a warm-up) on the fixture and prints a table.
+When you add or change a conversion, add a step there with a generous time budget, and run
+`bun run test` to read the table. Report the timings (and file sizes) in your summary when a change
+could make a conversion slower or faster. Budgets catch order-of-magnitude regressions only: never
+tighten them to a value that depends on the machine.
+
 ## Playground
 
 `playground/` is a small runnable app for trying this extension together with Pixi'VN. Use it to

@@ -8,22 +8,27 @@
 // Assumptions to verify against real exports: `bounds`/`size` hold the region's unrotated size,
 // and a region with `rotate: 90` (or `true`) is stored in the page rotated 90° counter-clockwise.
 
-/**
- * @typedef {{ name: string, index: number, x: number, y: number, width: number, height: number,
- *   rotate: number, offsetX: number, offsetY: number, originalWidth: number, originalHeight: number,
- *   split: number[]|null, pad: number[]|null, extra: Record<string, string> }} AtlasRegion
- * @typedef {{ name: string, width: number, height: number, format: string, filter: string[],
- *   repeat: string, pma: boolean, scale: number|null, regions: AtlasRegion[], extra: Record<string, string> }} AtlasPage
- */
+export interface AtlasRegion {
+  name: string; index: number; x: number; y: number; width: number; height: number; rotate: number;
+  offsetX: number; offsetY: number; originalWidth: number; originalHeight: number;
+  split: number[] | null; pad: number[] | null; extra: Record<string, string>;
+}
+export interface AtlasPage {
+  name: string; width: number; height: number; format: string; filter: string[]; repeat: string;
+  pma: boolean; scale: number | null; regions: AtlasRegion[]; extra: Record<string, string>;
+}
+/** What `writeAtlas` needs of a region/page: the parsed fields are all optional here. */
+export type AtlasRegionInput = Pick<AtlasRegion, 'name' | 'x' | 'y' | 'width' | 'height'> & Partial<AtlasRegion>;
+export type AtlasPageInput = Pick<AtlasPage, 'name' | 'width' | 'height'> & Partial<Omit<AtlasPage, 'regions'>> & { regions: AtlasRegionInput[] };
 
-const ints = (v) => v.split(',').map((s) => Number(s.trim()));
+const ints = (v: string) => v.split(',').map((s) => Number(s.trim()));
 
 /** Parses atlas text. Returns { pages }. */
-export function parseAtlas(text) {
+export function parseAtlas(text: string): { pages: AtlasPage[] } {
   const lines = text.replace(/^﻿/, '').split(/\r?\n/);
-  const pages = [];
-  let page = null;
-  let region = null;
+  const pages: AtlasPage[] = [];
+  let page: AtlasPage | null = null;
+  let region: AtlasRegion | null = null;
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) {
@@ -57,7 +62,7 @@ export function parseAtlas(text) {
   return { pages };
 }
 
-function readPageField(page, key, value) {
+function readPageField(page: AtlasPage, key: string, value: string) {
   switch (key) {
     case 'size':
       [page.width, page.height] = ints(value);
@@ -82,7 +87,7 @@ function readPageField(page, key, value) {
   }
 }
 
-function readRegionField(r, key, value) {
+function readRegionField(r: AtlasRegion, key: string, value: string) {
   switch (key) {
     case 'bounds':
       [r.x, r.y, r.width, r.height] = ints(value);
@@ -124,7 +129,7 @@ function readRegionField(r, key, value) {
  * footprint) and `dst` where the unrotated packed image goes inside a canvas of the original
  * size (y down, whitespace restored).
  */
-export function regionPlacement(r) {
+export function regionPlacement(r: AtlasRegion) {
   const swap = Math.abs(r.rotate % 180) === 90;
   return {
     src: { x: r.x, y: r.y, width: swap ? r.height : r.width, height: swap ? r.width : r.height },
@@ -136,7 +141,7 @@ export function regionPlacement(r) {
 }
 
 /** The page `filter` (min, mag) for a project texture filter ('linear' or 'nearest'). */
-export function atlasFilter(textureFilter) {
+export function atlasFilter(textureFilter: string) {
   return textureFilter === 'nearest' ? ['Nearest', 'Nearest'] : ['Linear', 'Linear'];
 }
 
@@ -145,13 +150,13 @@ export function atlasFilter(textureFilter) {
  * Pages are judged by their first (min) filter, as the runtimes do. A page without a filter line is
  * Nearest by the format's default.
  */
-export function textureFilterOf(pages) {
+export function textureFilterOf(pages: AtlasPage[]) {
   return pages.length && pages.every((p) => p.filter?.[0]?.startsWith('Nearest')) ? 'nearest' : 'linear';
 }
 
 /** Writes pages in the current atlas format. */
-export function writeAtlas(pages) {
-  const out = [];
+export function writeAtlas(pages: AtlasPageInput[]) {
+  const out: string[] = [];
   for (const p of pages) {
     if (out.length) out.push('');
     out.push(p.name, `size: ${p.width}, ${p.height}`);

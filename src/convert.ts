@@ -5,7 +5,7 @@ import {
     dragonBonesToSkeleton,
     isDragonBones,
     isDragonBonesAtlas,
-} from "./vendor/dragonbones.js";
+} from "./vendor/dragonbones";
 
 export { type DragonBonesConversion, isDragonBones, isDragonBonesAtlas };
 

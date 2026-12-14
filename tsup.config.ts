@@ -15,7 +15,7 @@ export default defineConfig([
         minify: false,
         bundle: true,
         skipNodeModulesBundle: false,
-        external: ["@assetpack/core"],
+        external: ["@assetpack/core", "spine-converter"],
         outExtension({ format }) {
             return {
                 js: format === "esm" ? ".mjs" : ".cjs",
