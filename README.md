@@ -22,5 +22,3 @@ export default {
 ```
 
 Options: `armatureName` (the armature to convert when a file has several) and `indent` (default `0`, compact). Add the `nc` tag to a file name (`hero_ske{nc}.json`) to leave it as it is.
-
-The conversion code comes from Rigby2D (MIT OR Apache-2.0); see `src/vendor/`.
