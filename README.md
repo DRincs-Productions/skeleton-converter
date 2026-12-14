@@ -17,7 +17,7 @@ bun add -d skeleton-converter
 | Input | Output |
 | --- | --- |
 | `hero_ske.json` + `hero_tex.json` (DragonBones) | `hero.json` (Spine-style skeleton) + `hero.atlas` |
-| `hero.json` / `hero.skel` (Spine-style, any version 3.5 to 4.3) | `hero.json` or `hero.skel` of any version 3.5 to 4.3 (needs the optional `spine-converter`) |
+| `hero.json` / `hero.skel` (Spine-style, any version 3.5 to 4.3) | `hero.json` or `hero.skel` of any version 3.5 to 4.3 |
 
 Spine-style files (`.json` and `.skel`, versions 3.8 to 4.3) need no conversion for Rigby2D: it reads them as they are, so the `rigby2d` target writes the same output as `spine`. A file already in the target format is left untouched. Converting to DragonBones is not supported yet: `target: "dragonbones"` throws.
 
@@ -61,7 +61,7 @@ const { data, lossCount } = await convertSkeleton(json, { version: "3.8" });
 await detectSkeleton(data); // { format: "json", version: "3.8.99", ... }
 ```
 
-JSON is the fastest format to read in JavaScript (the browser parser is native) and importable by bundlers; `.skel` is about a third of the size but slower to read. These functions use [`spine-converter`](https://www.npmjs.com/package/spine-converter) (WebAssembly), an optional peer dependency: `npm install spine-converter`. It is under the Spine Runtimes licence, so each user needs a Spine Editor licence; the DragonBones conversion does not need it. Runtime support differs: spine-pixi-v8 reads the `.skel` as 4.3 only, while `@rigby2d/pixi-js` 0.6.x does not read the 4.3 `.skel` that `spine-converter` writes. The JSON works everywhere, so prefer it.
+JSON is the fastest format to read in JavaScript (the browser parser is native) and importable by bundlers; `.skel` is about a third of the size but slower to read. These functions use [`spine-converter`](https://www.npmjs.com/package/spine-converter) (WebAssembly), which is bundled in this package: its code is minified into `dist` and its `.wasm` (about 1 MB, 366 KB gzipped) ships next to it and is loaded once, on the first call. It is under the Spine Runtimes licence (copied to `dist/LICENSE-SPINE-CONVERTER`), so each user needs a Spine Editor licence; the DragonBones conversion does not need it. Runtime support differs: spine-pixi-v8 reads the `.skel` as 4.3 only, while `@rigby2d/pixi-js` 0.6.x does not read the 4.3 `.skel` that `spine-converter` writes. The JSON works everywhere, so prefer it.
 
 ### Targets
 

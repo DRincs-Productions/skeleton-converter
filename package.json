@@ -57,8 +57,7 @@
     "spine-converter": "^1.1.0"
   },
   "peerDependencies": {
-    "@assetpack/core": ">=1.0.0",
-    "spine-converter": ">=1.1.0"
+    "@assetpack/core": ">=1.0.0"
   },
   "keywords": [
     "assetpack",
@@ -80,9 +79,6 @@
   },
   "peerDependenciesMeta": {
     "@assetpack/core": {
-      "optional": true
-    },
-    "spine-converter": {
       "optional": true
     }
   }

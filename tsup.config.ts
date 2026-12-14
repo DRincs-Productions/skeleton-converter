@@ -12,10 +12,14 @@ export default defineConfig([
         dts: true,
         treeshake: true,
         clean: false,
-        minify: false,
         bundle: true,
         skipNodeModulesBundle: false,
-        external: ["@assetpack/core", "spine-converter"],
+        external: ["@assetpack/core"],
+        noExternal: ["spine-converter"],
+        shims: true,
+        minify: true,
+        // The converter is WebAssembly: it ships next to the bundles and is read at run time.
+        onSuccess: "node scripts/copy-wasm.mjs",
         outExtension({ format }) {
             return {
                 js: format === "esm" ? ".mjs" : ".cjs",

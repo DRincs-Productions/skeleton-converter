@@ -1,5 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { basename, extname, join, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { basename, dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Converter, Detection, ReportEntry } from "spine-converter";
 
 export type { Detection, ReportEntry };
@@ -27,20 +29,26 @@ export interface SkeletonConversion {
 
 let converter: Promise<Converter> | undefined;
 
-/**
- * Loads the `spine-converter` WebAssembly module once. It is an optional peer dependency: install it
- * (and read its licence) to convert between Spine versions and between JSON and `.skel`.
- */
-async function load(): Promise<Converter> {
-    converter ??= import("spine-converter").then(
-        ({ Converter }) => Converter.load(),
-        (cause) => {
-            converter = undefined;
-            throw new Error("Converting Spine-style skeletons needs the optional dependency `spine-converter`: install it.", {
-                cause,
-            });
-        },
-    );
+/** The WebAssembly module: next to the built files in `dist`, or in `node_modules` when running from source. */
+async function wasmBytes(): Promise<Uint8Array> {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const fromSource = createRequire(import.meta.url).resolve.bind(null, "spine-converter/spine_converter.wasm");
+    for (const path of [join(here, "spine_converter.wasm"), fromSource]) {
+        try {
+            return new Uint8Array(await readFile(typeof path === "string" ? path : path()));
+        } catch {
+            // try the next location
+        }
+    }
+    throw new Error("spine_converter.wasm not found: reinstall skeleton-converter.");
+}
+
+/** Loads the bundled `spine-converter` WebAssembly module on first use, then reuses it. */
+function load(): Promise<Converter> {
+    converter ??= import("spine-converter").then(async ({ Converter }) => Converter.load(await wasmBytes()));
+    converter.catch(() => {
+        converter = undefined;
+    });
     return converter;
 }
 
