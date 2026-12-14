@@ -1,6 +1,6 @@
 {
   "name": "skeleton-converter",
-  "description": "Node converter for 2D skeleton animation files (DragonBones to Spine-style JSON + atlas, readable by Rigby2D and Spine runtimes), with an AssetPack plugin submodule",
+  "description": "Node converter for 2D skeleton animation files (DragonBones, Spriter, Aseprite, Spine versions and formats, texture atlases) to Spine-style JSON + atlas, readable by Rigby2D and Spine runtimes, with an AssetPack plugin submodule",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -27,7 +27,8 @@
     "playground:install": "bun install --frozen-lockfile --filter playground",
     "playground:dev": "bun run build && bun run --filter playground dev",
     "playground:preview": "bun run build && bun run --filter playground build && bun run --filter playground preview",
-    "skills:validate": "node scripts/validate-skills.mjs"
+    "skills:validate": "node scripts/validate-skills.mjs",
+    "test:perf": "vitest run tests/performance.test.ts --disable-console-intercept"
   },
   "exports": {
     ".": {
@@ -54,7 +55,8 @@
     "@esotericsoftware/spine-pixi-v8": "^4.3.13",
     "@rigby2d/pixi-js": "^0.6.2",
     "pixi.js": "^8.23.0",
-    "spine-converter": "^1.1.0"
+    "spine-converter": "^1.1.0",
+    "aseprite-io": "^0.1.0"
   },
   "peerDependencies": {
     "@assetpack/core": ">=1.0.0"
@@ -68,7 +70,9 @@
     "pixi-vn",
     "rigby2d",
     "skeleton",
-    "spine"
+    "spine",
+    "spriter",
+    "aseprite"
   ],
   "typesVersions": {
     "*": {
@@ -81,5 +85,13 @@
     "@assetpack/core": {
       "optional": true
     }
+  },
+  "dependencies": {
+    "fast-png": "^8.0.0",
+    "maxrects-packer": "^3.0.0",
+    "ase-parser": "^0.0.19",
+    "fast-xml-parser": "^5.12.1",
+    "@flighthq/spritesheet-formats": "^0.7.0",
+    "@flighthq/spritesheet": "^0.7.0"
   }
 }

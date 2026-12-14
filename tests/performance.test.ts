@@ -1,10 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
-import { convertSkeleton, dragonBonesToSpine } from "../src";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import * as DragonBones from "../src/dragonbones";
+import * as Spine from "../src/spine";
 
 const fixtures = resolve(__dirname, "fixtures");
 const read = async (name: string) => JSON.parse(await readFile(resolve(fixtures, name), "utf8"));
+
+// Timings are only meaningful when this file runs alone (`bun run test:perf`); in a full run other files
+// compete for the CPU, so the time limit is raised.
+vi.setConfig({ testTimeout: 60_000 });
 
 const RUNS = 20;
 const results: { step: string; medianMs: number; maxMs: number }[] = [];
@@ -34,26 +39,26 @@ describe("conversion time (mecha_1502b fixture)", () => {
     beforeAll(async () => {
         ske = await read("mecha_1502b_ske.json");
         tex = await read("mecha_1502b_tex.json");
-        json = dragonBonesToSpine(ske, tex).json;
-        skel = (await convertSkeleton(json, { version: "4.3", format: "binary" })).data;
+        json = DragonBones.toSpine(ske, tex).json;
+        skel = (await Spine.convert(json, { version: "4.3", format: "binary" })).data;
     });
 
     it("DragonBones -> Spine-style JSON + atlas", async () => {
-        await measure("DragonBones -> JSON 3.8 + atlas", () => dragonBonesToSpine(ske, tex), 500);
+        await measure("DragonBones -> JSON 3.8 + atlas", () => DragonBones.toSpine(ske, tex), 500);
     });
 
     it("JSON -> JSON of another version", async () => {
         for (const version of ["3.8", "4.2", "4.3"]) {
-            await measure(`JSON -> JSON ${version}`, () => convertSkeleton(json, { version, format: "json" }), 500);
+            await measure(`JSON -> JSON ${version}`, () => Spine.convert(json, { version, format: "json" }), 500);
         }
     });
 
     it("JSON -> .skel", async () => {
-        await measure("JSON -> .skel 4.3", () => convertSkeleton(json, { version: "4.3", format: "binary" }), 500);
+        await measure("JSON -> .skel 4.3", () => Spine.convert(json, { version: "4.3", format: "binary" }), 500);
     });
 
     it(".skel -> JSON", async () => {
-        await measure(".skel -> JSON", () => convertSkeleton(skel, { format: "json" }), 500);
+        await measure(".skel -> JSON", () => Spine.convert(skel, { format: "json" }), 500);
     });
 
     it("prints the timing table", () => {

@@ -3,7 +3,10 @@ import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { AsepriteFile, createPixels } from "aseprite-io";
+import { mkdirSync } from "node:fs";
 import { skeleton } from "../src/assetpack";
+import { encodePng } from "../src/image";
 
 const fixtures = resolve(__dirname, "fixtures");
 const pipe = skeleton();
@@ -71,5 +74,40 @@ describe("skeleton pipe", () => {
         copyFileSync(resolve(fixtures, "mecha_1502b_ske.json"), path);
         const asset = load(path);
         expect(await pipe.transform!(asset, options, {} as never)).toEqual([asset]);
+    });
+
+    it("converts a Spriter file with the PNGs next to it", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "spriter-pipe-"));
+        const png = encodePng({ width: 4, height: 4, data: new Uint8Array(64).fill(255) });
+        for (const file of ["head/head.png", "head/head2.png", "arm/arm.png"]) {
+            mkdirSync(dirname(join(dir, file)), { recursive: true });
+            writeFileSync(join(dir, file), png);
+        }
+        copyFileSync(resolve(fixtures, "spriter/hero.scml"), join(dir, "hero.scml"));
+        const asset = load(join(dir, "hero.scml"));
+        expect(pipe.test?.(asset, options)).toBe(true);
+        const out = await pipe.transform!(asset, options, {} as never);
+        expect(out.map((a) => a.filename)).toEqual(["hero.json", "hero.atlas", "hero.png"]);
+        expect(Object.keys(JSON.parse(out[0].buffer.toString()).animations)).toEqual(["idle", "spin"]);
+    });
+
+    it("converts an Aseprite file", async () => {
+        const f = new AsepriteFile(4, 4, "rgba");
+        const layer = f.addLayer("body");
+        f.addFrame(100);
+        const d = new Uint8Array(16 * 4).fill(255);
+        f.setCel(layer, 0, createPixels(d, 4, 4, "rgba"));
+        const dir = mkdtempSync(join(tmpdir(), "aseprite-pipe-"));
+        const path = join(dir, "blob.aseprite");
+        writeFileSync(path, f.write());
+        const asset = load(path);
+        expect(pipe.test?.(asset, options)).toBe(true);
+        const out = await pipe.transform!(asset, options, {} as never);
+        expect(out.map((a) => a.filename)).toEqual(["blob.json", "blob.atlas", "blob.png"]);
+    });
+
+    it("only converts the selected sources", () => {
+        const only = skeleton({ sources: ["aseprite"] });
+        expect(only.test?.(load(resolve(fixtures, "mecha_1502b_ske.json")), options)).toBe(false);
     });
 });

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<spriter_data scml_version="1.0" generator="BrashMonkey Spriter" generator_version="b10">
+  <folder id="0" name="head">
+    <file id="0" name="head/head.png" width="16" height="16" pivot_x="0.5" pivot_y="0.5"/>
+    <file id="1" name="head/head2.png" width="16" height="16" pivot_x="0.5" pivot_y="0.5"/>
+  </folder>
+  <folder id="1" name="arm">
+    <file id="0" name="arm/arm.png" width="32" height="8" pivot_x="0" pivot_y="0.5"/>
+  </folder>
+  <entity id="0" name="hero">
+    <obj_info name="arm" type="bone" w="32" h="8"/>
+    <animation id="0" name="idle" length="1000" interval="100">
+      <mainline>
+        <key id="0">
+          <bone_ref id="0" timeline="0" key="0"/>
+          <object_ref id="0" parent="0" timeline="1" key="0" z_index="0"/>
+          <object_ref id="1" parent="0" timeline="2" key="0" z_index="1"/>
+        </key>
+        <key id="1" time="500">
+          <bone_ref id="0" timeline="0" key="1"/>
+          <object_ref id="0" parent="0" timeline="1" key="1" z_index="2"/>
+          <object_ref id="1" parent="0" timeline="2" key="1" z_index="1"/>
+        </key>
+      </mainline>
+      <timeline id="0" name="arm" object_type="bone">
+        <key id="0" spin="1" curve_type="quadratic" c1="0.5"><bone x="10" y="20"/></key>
+        <key id="1" time="500" spin="1"><bone x="10" y="20" angle="90" scale_x="2"/></key>
+      </timeline>
+      <timeline id="1" name="head">
+        <key id="0" curve_type="bezier" c1="0.25" c2="0.1" c3="0.25" c4="1"><object folder="0" file="0" x="0" y="30"/></key>
+        <key id="1" time="500"><object folder="0" file="1" x="0" y="30" a="0.5"/></key>
+      </timeline>
+      <timeline id="2" name="armimg">
+        <key id="0"><object folder="1" file="0"/></key>
+        <key id="1" time="500"><object folder="1" file="0"/></key>
+      </timeline>
+    </animation>
+    <animation id="1" name="spin" length="800" looping="false">
+      <mainline>
+        <key id="0">
+          <bone_ref id="0" timeline="0" key="0"/>
+          <object_ref id="0" parent="0" timeline="1" key="0" z_index="0"/>
+        </key>
+      </mainline>
+      <timeline id="0" name="arm" object_type="bone">
+        <key id="0" spin="1"><bone x="10" y="20" angle="0"/></key>
+        <key id="1" time="400" spin="-1"><bone x="10" y="20" angle="270"/></key>
+        <key id="2" time="800"><bone x="10" y="20" angle="0"/></key>
+      </timeline>
+      <timeline id="1" name="head">
+        <key id="0"><object folder="0" file="0" x="0" y="30"/></key>
+      </timeline>
+    </animation>
+  </entity>
+</spriter_data>

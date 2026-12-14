@@ -7,39 +7,15 @@ import {
     isDragonBonesAtlas,
 } from "./vendor/dragonbones";
 
-export { type DragonBonesConversion, isDragonBones, isDragonBonesAtlas };
+export type Conversion = DragonBonesConversion;
 
-/** Skeleton formats this package can recognise in a parsed `.json` file. */
-export type SkeletonFormat = "dragonbones" | "spine";
+/** Whether a parsed JSON file is DragonBones skeleton data (`_ske.json`). */
+export const is = isDragonBones;
 
-/**
- * Formats a skeleton can be converted to. `rigby2d` is the same output as `spine`: Rigby2D reads the
- * Spine-style skeleton JSON and atlas as they are.
- */
-export type SkeletonTarget = "spine" | "rigby2d";
+/** Whether a parsed JSON file is a DragonBones texture atlas (`_tex.json`). */
+export const isAtlas = isDragonBonesAtlas;
 
-export const SKELETON_TARGETS: readonly SkeletonTarget[] = ["spine", "rigby2d"];
-
-/** Throws when `target` is not one of {@link SKELETON_TARGETS} (for example `dragonbones`, not supported yet). */
-export function assertSkeletonTarget(target: string): asserts target is SkeletonTarget {
-    if (!SKELETON_TARGETS.includes(target as SkeletonTarget)) {
-        throw new Error(
-            `Unsupported skeleton target "${target}". Supported targets: ${SKELETON_TARGETS.join(", ")}.`,
-        );
-    }
-}
-
-/** Which skeleton format a parsed `.json` is, or `null` when it is not a skeleton file. */
-export function detectSkeletonFormat(obj: unknown): SkeletonFormat | null {
-    if (isDragonBones(obj)) return "dragonbones";
-    const o = obj as { skeleton?: unknown; bones?: unknown } | null;
-    if (o && typeof o === "object" && typeof o.skeleton === "object" && Array.isArray(o.bones)) {
-        return "spine";
-    }
-    return null;
-}
-
-export interface DragonBonesOptions {
+export interface Options {
     /** Armature to convert when the file has several. @default the main one */
     armatureName?: string;
 }
@@ -50,11 +26,11 @@ export interface DragonBonesOptions {
  * inside slots (weapons, effects) are flattened into the converted one; what cannot be converted
  * exactly is dropped and listed in `warnings`.
  */
-export function dragonBonesToSpine(
+export function toSpine(
     ske: object,
     tex: object,
-    options: DragonBonesOptions = {},
-): DragonBonesConversion {
+    options: Options = {},
+): Conversion {
     return dragonBonesToSkeleton(ske, tex, { armatureName: options.armatureName ?? null });
 }
 
@@ -62,7 +38,7 @@ export function dragonBonesToSpine(
  * Finds the `_tex.json` that goes with a `_ske.json`: `<name>_tex.json` next to it, then
  * `<armature name>_tex.json`. Returns `null` when there is none.
  */
-export async function findDragonBonesAtlas(skePath: string, name?: string): Promise<object | null> {
+export async function findAtlas(skePath: string, name?: string): Promise<object | null> {
     const candidates = [
         skePath.replace(/_ske\.json$/i, "_tex.json"),
         join(dirname(skePath), `${name ?? ""}_tex.json`),
@@ -70,7 +46,7 @@ export async function findDragonBonesAtlas(skePath: string, name?: string): Prom
     for (const candidate of candidates) {
         try {
             const parsed = JSON.parse(await readFile(candidate, "utf8"));
-            if (isDragonBonesAtlas(parsed)) return parsed;
+            if (isAtlas(parsed)) return parsed;
         } catch {
             // try the next candidate
         }
@@ -78,7 +54,7 @@ export async function findDragonBonesAtlas(skePath: string, name?: string): Prom
     return null;
 }
 
-export interface ConvertFileOptions extends DragonBonesOptions {
+export interface ConvertFileOptions extends Options {
     /** Folder to write `<name>.json` and `<name>.atlas` to. @default the folder of the input */
     outDir?: string;
     /** Space used to indent the written JSON; 0 writes it compact. @default 0 */
@@ -90,15 +66,15 @@ export interface ConvertFileOptions extends DragonBonesOptions {
  * Spine-style `<name>.json` and `<name>.atlas`. The image the atlas points to is not copied.
  * @returns the written paths and the conversion warnings.
  */
-export async function convertDragonBonesFile(
+export async function convertFile(
     skePath: string,
     { outDir, indent = 0, armatureName }: ConvertFileOptions = {},
 ): Promise<{ json: string; atlas: string; warnings: string[] }> {
     const ske = JSON.parse(await readFile(skePath, "utf8"));
-    if (!isDragonBones(ske)) throw new Error(`${skePath} is not a DragonBones skeleton file`);
-    const tex = await findDragonBonesAtlas(skePath, ske.name);
+    if (!is(ske)) throw new Error(`${skePath} is not a DragonBones skeleton file`);
+    const tex = await findAtlas(skePath, ske.name);
     if (!tex) throw new Error(`No DragonBones _tex.json found for ${skePath}`);
-    const { json, atlas, warnings } = dragonBonesToSpine(ske, tex, { armatureName });
+    const { json, atlas, warnings } = toSpine(ske, tex, { armatureName });
     const name = basename(skePath).replace(/(_ske)?\.json$/i, "");
     const folder = resolve(outDir ?? dirname(skePath));
     const jsonPath = join(folder, `${name}.json`);

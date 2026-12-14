@@ -19,10 +19,11 @@ quality checks. Keep tests focused on the library behavior rather than the examp
 
 ## Performance and timing
 
-Conversion time matters as much as correctness. `tests/performance.test.ts` measures every
+Conversion time matters as much as correctness. `tests/performance.test.ts` (DragonBones and Spine) and a timing test in each format's own test file
+(Spriter, Aseprite, Atlas) measure every
 conversion step (median and slowest of 20 runs, after a warm-up) on the fixture and prints a table.
 When you add or change a conversion, add a step there with a generous time budget, and run
-`bun run test` to read the table. Report the timings (and file sizes) in your summary when a change
+`bun run test:perf` (the file alone, so other tests do not compete for the CPU) to read the table. Report the timings (and file sizes) in your summary when a change
 could make a conversion slower or faster. Budgets catch order-of-magnitude regressions only: never
 tighten them to a value that depends on the machine.
 
