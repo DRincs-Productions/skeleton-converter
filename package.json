@@ -94,5 +94,13 @@
     "fast-xml-parser": "^5.12.1",
     "@flighthq/spritesheet-formats": "^0.7.0",
     "@flighthq/spritesheet": "^0.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DRincs-Productions/skeleton-converter.git"
+  },
+  "homepage": "https://github.com/DRincs-Productions/skeleton-converter#readme",
+  "bugs": {
+    "url": "https://github.com/DRincs-Productions/skeleton-converter/issues"
   }
 }
