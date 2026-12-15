@@ -132,3 +132,18 @@ export default {
 | `nc` | Leaves the file as it is: `hero_ske{nc}.json`. |
 
 A DragonBones file without its `_tex.json` is left as it is. Types: `SkeletonOptions`, `SkeletonTags`.
+
+### Recommended setup
+
+Use `skeleton({ sources: ["dragonbones", "spriter"] })`. It is the best way to coexist with an Aseprite plugin such as `@drincs/assetpack-plugin-aseprite`: both pipes accept `.ase` and `.aseprite` and write a `<name>.json`, so with the default `sources` the pipe that comes first in `pipes` takes the file and the two outputs collide. Restricting `sources` gives each pipe its own extensions: this one handles DragonBones and Spriter, the Aseprite plugin handles `.ase`, `.aseprite` and `.pxo` as PixiJS spritesheets.
+
+```ts
+pipes: [
+    skeleton({ sources: ["dragonbones", "spriter"] }),
+    aseprite(), // spritesheets from .ase / .aseprite / .pxo
+    json(),
+    pixiManifest(),
+],
+```
+
+Keep `"aseprite"` in `sources` only if you want Aseprite files converted to a Spine skeleton (one slot per layer, one animation per tag) instead of a spritesheet.
