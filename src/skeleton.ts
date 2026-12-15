@@ -31,4 +31,3 @@ export function detectFormat(obj: unknown): Format | null {
     }
     return null;
 }
-

@@ -10,6 +10,7 @@ import { decodePng, packImages, type PackInput, type RgbaImage } from "./image";
 // hierarchy and the setup pose come from the first mainline key that uses a timeline, because Spine
 // bones have a fixed parent. Spriter angles are degrees counter-clockwise with y up, like Spine.
 
+// biome-ignore lint/suspicious/noExplicitAny: Spriter data is untyped XML/JSON, narrowed by the helpers below
 type Obj = Record<string, any>;
 type Images = Record<string, RgbaImage> | ((path: string) => RgbaImage);
 
@@ -31,6 +32,7 @@ export interface Conversion {
     warnings: string[];
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: items are untyped Spriter nodes
 const arr = (v: unknown): any[] =>
     v === undefined || v === null || v === "" ? [] : Array.isArray(v) ? v : [v];
 const num = (v: unknown, d: number): number => {

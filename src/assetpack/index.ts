@@ -99,7 +99,9 @@ export function skeleton(options: SkeletonOptions = {}): AssetPipe<SkeletonOptio
                 const folder = dirname(resolve(asset.path));
                 const name = asset.filename.replace(/\.(scml|scon)$/i, "");
                 const images = (path: string): RgbaImage =>
-                    decodePng(new Uint8Array(readFileSync(resolve(folder, path.replace(/\\/g, "/")))));
+                    decodePng(
+                        new Uint8Array(readFileSync(resolve(folder, path.replace(/\\/g, "/")))),
+                    );
                 const { json, atlas, pages } = Spriter.toSpine(source, images, { name, entity });
                 return outputs(asset, name, json, atlas, pages, indent);
             }

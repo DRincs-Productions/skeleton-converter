@@ -32,7 +32,10 @@ let converter: Promise<Converter> | undefined;
 /** The WebAssembly module: next to the built files in `dist`, or in `node_modules` when running from source. */
 async function wasmBytes(): Promise<Uint8Array> {
     const here = dirname(fileURLToPath(import.meta.url));
-    const fromSource = createRequire(import.meta.url).resolve.bind(null, "spine-converter/spine_converter.wasm");
+    const fromSource = createRequire(import.meta.url).resolve.bind(
+        null,
+        "spine-converter/spine_converter.wasm",
+    );
     for (const path of [join(here, "spine_converter.wasm"), fromSource]) {
         try {
             return new Uint8Array(await readFile(typeof path === "string" ? path : path()));
@@ -45,7 +48,9 @@ async function wasmBytes(): Promise<Uint8Array> {
 
 /** Loads the bundled `spine-converter` WebAssembly module on first use, then reuses it. */
 function load(): Promise<Converter> {
-    converter ??= import("spine-converter").then(async ({ Converter }) => Converter.load(await wasmBytes()));
+    converter ??= import("spine-converter").then(async ({ Converter }) =>
+        Converter.load(await wasmBytes()),
+    );
     converter.catch(() => {
         converter = undefined;
     });
@@ -85,9 +90,14 @@ export async function convertFile(
 ): Promise<{ path: string; report: ReportEntry[]; lossCount: number }> {
     const input = resolve(file);
     const bytes = new Uint8Array(await readFile(input));
-    const format = options.format ?? ((await detect(bytes)).format === "binary" ? "binary" : "json");
-    const path = join(options.outDir ?? resolve(input, ".."), `${basename(input, extname(input))}.${format === "binary" ? "skel" : "json"}`);
-    if (path === input) throw new Error(`Output would overwrite the input file: ${input}. Pass another outDir.`);
+    const format =
+        options.format ?? ((await detect(bytes)).format === "binary" ? "binary" : "json");
+    const path = join(
+        options.outDir ?? resolve(input, ".."),
+        `${basename(input, extname(input))}.${format === "binary" ? "skel" : "json"}`,
+    );
+    if (path === input)
+        throw new Error(`Output would overwrite the input file: ${input}. Pass another outDir.`);
     const { data, report, lossCount } = await convert(bytes, { ...options, format });
     await writeFile(path, data);
     return { path, report, lossCount };

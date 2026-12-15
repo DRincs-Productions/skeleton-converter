@@ -43,11 +43,31 @@ interface Cel {
 // Aseprite blend modes with a Spine equivalent (see the format spec for the full list).
 const BLEND: Record<number, string> = { 0: "normal", 1: "multiply", 2: "screen", 16: "additive" };
 const BLEND_NAMES = [
-    "normal", "multiply", "screen", "overlay", "darken", "lighten", "color dodge", "color burn", "hard light",
-    "soft light", "difference", "exclusion", "hue", "saturation", "color", "luminosity", "addition", "subtract", "divide",
+    "normal",
+    "multiply",
+    "screen",
+    "overlay",
+    "darken",
+    "lighten",
+    "color dodge",
+    "color burn",
+    "hard light",
+    "soft light",
+    "difference",
+    "exclusion",
+    "hue",
+    "saturation",
+    "color",
+    "luminosity",
+    "addition",
+    "subtract",
+    "divide",
 ];
 
-const hex2 = (v: number) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
+const hex2 = (v: number) =>
+    Math.round(Math.max(0, Math.min(255, v)))
+        .toString(16)
+        .padStart(2, "0");
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
 function uniqueName(base: string, used: Set<string>): string {
@@ -65,7 +85,8 @@ function celToRgba(ase: Aseprite, cel: Cel, background: boolean): Uint8Array {
     if (ase.colorDepth === 32) {
         out.set(src.subarray(0, n * 4));
     } else if (ase.colorDepth === 16) {
-        for (let i = 0; i < n; i++) out.set([src[i * 2], src[i * 2], src[i * 2], src[i * 2 + 1]], i * 4);
+        for (let i = 0; i < n; i++)
+            out.set([src[i * 2], src[i * 2], src[i * 2], src[i * 2 + 1]], i * 4);
     } else {
         const colors = ase.palette.colors;
         for (let i = 0; i < n; i++) {
@@ -101,7 +122,10 @@ function sequence(from: number, to: number, direction: string): number[] {
  * distinct cel image (and position) is a region attachment; every tag, or the whole timeline when
  * there are none, is an animation that swaps attachments at the frame durations.
  */
-export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding }: Options = {}): Conversion {
+export function toSpine(
+    bytes: Uint8Array,
+    { name = "aseprite", maxSize, padding }: Options = {},
+): Conversion {
     if (!is(bytes)) throw new Error("Not an Aseprite file");
     const warnings: string[] = [];
     const warn = (m: string) => {
@@ -109,7 +133,8 @@ export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding
     };
     const ase = new Aseprite(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), name);
     ase.parse();
-    if (![8, 16, 32].includes(ase.colorDepth)) throw new Error(`Unsupported Aseprite color depth ${ase.colorDepth}`);
+    if (![8, 16, 32].includes(ase.colorDepth))
+        throw new Error(`Unsupported Aseprite color depth ${ase.colorDepth}`);
     const W = ase.width;
     const H = ase.height;
 
@@ -131,16 +156,23 @@ export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding
     const slotNames = new Map<number, string>();
     const usedSlots = new Set<string>(["root"]);
     ase.layers.forEach((layer, i) => {
-        if (layer.type === 2) warn(`layer '${layer.name}': tilemap layers are not supported and were left out`);
+        if (layer.type === 2)
+            warn(`layer '${layer.name}': tilemap layers are not supported and were left out`);
         if (layer.type !== 0 || !effective[i].visible) return;
         if (layer.flags.reference) return;
-        if (!(layer.blendMode in BLEND)) warn(`layer '${layer.name}': blend mode '${BLEND_NAMES[layer.blendMode] ?? layer.blendMode}' is not supported, drawn as normal`);
+        if (!(layer.blendMode in BLEND))
+            warn(
+                `layer '${layer.name}': blend mode '${BLEND_NAMES[layer.blendMode] ?? layer.blendMode}' is not supported, drawn as normal`,
+            );
         slotNames.set(i, uniqueName(layer.name, usedSlots));
     });
 
     // Distinct images: by pixels and position.
     const inputs: PackInput[] = [];
-    const attachments = new Map<string, { name: string; x: number; y: number; w: number; h: number }>();
+    const attachments = new Map<
+        string,
+        { name: string; x: number; y: number; w: number; h: number }
+    >();
     const usedAtt = new Set<string>();
     const skinAtt: Record<string, Record<string, unknown>> = {};
     const resolved = new Map<Cel, { att: string | null; alpha: number }>();
@@ -149,7 +181,12 @@ export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding
         for (const cel of frame.cels as Cel[]) {
             const slot = slotNames.get(cel.layerIndex);
             if (slot === undefined) continue;
-            const src = cel.celType === 1 ? ((ase.frames[cel.link as number].cels as Cel[]).find((c) => c.layerIndex === cel.layerIndex) ?? cel) : cel;
+            const src =
+                cel.celType === 1
+                    ? ((ase.frames[cel.link as number].cels as Cel[]).find(
+                          (c) => c.layerIndex === cel.layerIndex,
+                      ) ?? cel)
+                    : cel;
             if (cel.celType === 3 || !src.rawCelData || !src.w || !src.h) {
                 resolved.set(cel, { att: null, alpha: 0 });
                 continue;
@@ -161,9 +198,14 @@ export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding
                 const attName = uniqueName(slot, usedAtt);
                 att = { name: attName, x: src.xpos, y: src.ypos, w: src.w, h: src.h };
                 attachments.set(key, att);
-                const image = { width: src.w, height: src.h, data: celToRgba(ase, src, ase.layers[cel.layerIndex].flags.background) };
+                const image = {
+                    width: src.w,
+                    height: src.h,
+                    data: celToRgba(ase, src, ase.layers[cel.layerIndex].flags.background),
+                };
                 inputs.push({ name: attName, image });
-                (skinAtt[slot] ??= {})[attName] = {
+                skinAtt[slot] ??= {};
+                skinAtt[slot][attName] = {
                     x: round(src.xpos + src.w / 2 - W / 2),
                     y: round(H - (src.ypos + src.h / 2)),
                     width: src.w,
@@ -179,21 +221,43 @@ export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding
         const layer = ase.layers[i];
         const out: Record<string, unknown> = { name: slot, bone: "root" };
         if (effective[i].opacity < 1) out.color = `ffffff${hex2(effective[i].opacity * 255)}`;
-        if (BLEND[layer.blendMode] && BLEND[layer.blendMode] !== "normal") out.blend = BLEND[layer.blendMode];
+        if (BLEND[layer.blendMode] && BLEND[layer.blendMode] !== "normal")
+            out.blend = BLEND[layer.blendMode];
         return out;
     });
 
     // Animations: one per tag, or the whole timeline.
     const ranges = ase.tags.length
-        ? ase.tags.map((t) => ({ name: t.name, from: Math.max(0, t.from), to: Math.min(ase.frames.length - 1, t.to), direction: t.animDirection, repeat: t.repeat }))
-        : [{ name: "default", from: 0, to: ase.frames.length - 1, direction: "Forward", repeat: 0 }];
+        ? ase.tags.map((t) => ({
+              name: t.name,
+              from: Math.max(0, t.from),
+              to: Math.min(ase.frames.length - 1, t.to),
+              direction: t.animDirection,
+              repeat: t.repeat,
+          }))
+        : [
+              {
+                  name: "default",
+                  from: 0,
+                  to: ase.frames.length - 1,
+                  direction: "Forward",
+                  repeat: 0,
+              },
+          ];
     const animations: Record<string, unknown> = {};
     const usedAnim = new Set<string>();
     for (const r of ranges) {
-        if (r.repeat > 1) warn(`tag '${r.name}': repeat ${r.repeat} is not supported, it loops or plays once`);
+        if (r.repeat > 1)
+            warn(`tag '${r.name}': repeat ${r.repeat} is not supported, it loops or plays once`);
         const frames = sequence(r.from, r.to, r.direction);
-        const slotKeys: Record<string, { attachment: { time: number; name: string | null }[]; color: { time: number; color: string; curve: string }[] }> = {};
-        for (const [i, slot] of slotNames) slotKeys[slot] = { attachment: [], color: [] };
+        const slotKeys: Record<
+            string,
+            {
+                attachment: { time: number; name: string | null }[];
+                color: { time: number; color: string; curve: string }[];
+            }
+        > = {};
+        for (const [, slot] of slotNames) slotKeys[slot] = { attachment: [], color: [] };
         let t = 0;
         for (const f of frames) {
             const time = round(t / 1000);
@@ -218,7 +282,8 @@ export function toSpine(bytes: Uint8Array, { name = "aseprite", maxSize, padding
             const { attachment, color } = slotKeys[slot];
             const entry: Record<string, unknown> = { attachment };
             // Per-cel opacity: color keys only when it differs from the slot's own color.
-            if (color.some((c) => c.color !== `ffffff${hex2(effective[i].opacity * 255)}`)) entry.color = color;
+            if (color.some((c) => c.color !== `ffffff${hex2(effective[i].opacity * 255)}`))
+                entry.color = color;
             out[slot] = entry;
         }
         // A closing key at the end of the last frame gives the animation its full duration.

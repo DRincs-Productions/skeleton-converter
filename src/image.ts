@@ -32,7 +32,13 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
 
 /** Encodes RGBA8 pixels as a PNG. */
 export function encodePng(image: RgbaImage): Uint8Array {
-    return encode({ width: image.width, height: image.height, data: image.data, channels: 4, depth: 8 });
+    return encode({
+        width: image.width,
+        height: image.height,
+        data: image.data,
+        channels: 4,
+        depth: 8,
+    });
 }
 
 export interface PackInput {
@@ -58,11 +64,20 @@ export interface PackedAtlas {
 }
 
 /** Packs images into one or more PNG pages and writes the matching `.atlas` text. */
-export function packImages(inputs: PackInput[], { name = "atlas", maxSize = 2048, padding = 2 }: PackOptions = {}): PackedAtlas {
-    const packer = new MaxRectsPacker(maxSize, maxSize, padding, { smart: true, pot: false, square: false });
+export function packImages(
+    inputs: PackInput[],
+    { name = "atlas", maxSize = 2048, padding = 2 }: PackOptions = {},
+): PackedAtlas {
+    const packer = new MaxRectsPacker(maxSize, maxSize, padding, {
+        smart: true,
+        pot: false,
+        square: false,
+    });
     for (const input of inputs) {
         if (input.image.width > maxSize || input.image.height > maxSize) {
-            throw new Error(`Image "${input.name}" (${input.image.width}x${input.image.height}) is larger than maxSize ${maxSize}`);
+            throw new Error(
+                `Image "${input.name}" (${input.image.width}x${input.image.height}) is larger than maxSize ${maxSize}`,
+            );
         }
         packer.add(input.image.width, input.image.height, { input });
     }
@@ -75,7 +90,10 @@ export function packImages(inputs: PackInput[], { name = "atlas", maxSize = 2048
             const { image } = (rect.data as { input: PackInput }).input;
             for (let y = 0; y < image.height; y++) {
                 const from = y * image.width * 4;
-                data.set(image.data.subarray(from, from + image.width * 4), ((rect.y + y) * width + rect.x) * 4);
+                data.set(
+                    image.data.subarray(from, from + image.width * 4),
+                    ((rect.y + y) * width + rect.x) * 4,
+                );
             }
         }
         const fileName = `${name}${n ? `_${n + 1}` : ""}.png`;

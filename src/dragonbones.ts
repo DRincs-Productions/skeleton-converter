@@ -26,11 +26,7 @@ export interface Options {
  * inside slots (weapons, effects) are flattened into the converted one; what cannot be converted
  * exactly is dropped and listed in `warnings`.
  */
-export function toSpine(
-    ske: object,
-    tex: object,
-    options: Options = {},
-): Conversion {
+export function toSpine(ske: object, tex: object, options: Options = {}): Conversion {
     return dragonBonesToSkeleton(ske, tex, { armatureName: options.armatureName ?? null });
 }
 

@@ -14,13 +14,13 @@ bun add -d skeleton-converter
 
 ## Supported conversions
 
-| Input | Output |
-| --- | --- |
-| `hero_ske.json` + `hero_tex.json` (DragonBones) | `hero.json` (Spine-style skeleton, 3.8) + `hero.atlas` |
-| `hero.scml` / `hero.scon` (Spriter) + the PNGs it uses | `hero.json` + `hero.atlas` + atlas page PNGs |
-| `hero.aseprite` / `hero.ase` (Aseprite) | `hero.json` + `hero.atlas` + atlas page PNGs |
-| `hero.json` / `hero.skel` (Spine-style, any version 3.5 to 4.3) | `hero.json` or `hero.skel` of any version 3.5 to 4.3 |
-| TexturePacker JSON (also the Pixi spritesheet), Starling XML, Cocos plist, Aseprite sheet JSON, Spine/libGDX `.atlas` | any of those |
+| Input                                                                                                                 | Output                                                 |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `hero_ske.json` + `hero_tex.json` (DragonBones)                                                                       | `hero.json` (Spine-style skeleton, 3.8) + `hero.atlas` |
+| `hero.scml` / `hero.scon` (Spriter) + the PNGs it uses                                                                | `hero.json` + `hero.atlas` + atlas page PNGs           |
+| `hero.aseprite` / `hero.ase` (Aseprite)                                                                               | `hero.json` + `hero.atlas` + atlas page PNGs           |
+| `hero.json` / `hero.skel` (Spine-style, any version 3.5 to 4.3)                                                       | `hero.json` or `hero.skel` of any version 3.5 to 4.3   |
+| TexturePacker JSON (also the Pixi spritesheet), Starling XML, Cocos plist, Aseprite sheet JSON, Spine/libGDX `.atlas` | any of those                                           |
 
 Spine-style files (`.json` and `.skel`) need no conversion for Rigby2D: it reads them as they are, so the `rigby2d` target writes the same output as `spine`. The converted skeletons are Spine 3.8 JSON; Spine 4.x runtimes need `spine.convert(json, { version: "4.3" })` (Rigby2D reads either). Not supported: Live2D (a different model, parameter-driven meshes instead of bones), DragonBones binary `.dbbin` (no maintained reader exists and the format is lossy), and DragonBones as an output.
 
@@ -36,12 +36,12 @@ Every `toSpine` returns `{ json, atlas, warnings }` (Aseprite and Spriter also `
 
 ### `dragonbones`
 
-| Function | What it does |
-| --- | --- |
-| `toSpine(ske, tex, { armatureName? })` | Converts parsed `_ske.json` and `_tex.json`. |
+| Function                                                    | What it does                                                                                               |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `toSpine(ske, tex, { armatureName? })`                      | Converts parsed `_ske.json` and `_tex.json`.                                                               |
 | `convertFile(skePath, { outDir?, indent?, armatureName? })` | Finds `_tex.json` next to the file. Throws when the file is not DragonBones or the `_tex.json` is missing. |
-| `findAtlas(skePath, name?)` | Finds and parses the `_tex.json` of a `_ske.json`, or `null`. |
-| `is(obj)`, `isAtlas(obj)` | Whether parsed JSON is DragonBones skeleton data or a DragonBones atlas. |
+| `findAtlas(skePath, name?)`                                 | Finds and parses the `_tex.json` of a `_ske.json`, or `null`.                                              |
+| `is(obj)`, `isAtlas(obj)`                                   | Whether parsed JSON is DragonBones skeleton data or a DragonBones atlas.                                   |
 
 The `_tex.json` is consumed and the image it points to stays as the atlas page (it is not copied). Armatures shown inside slots (weapons, effects) are flattened into the converted one.
 
@@ -52,21 +52,21 @@ const { json, atlas, warnings } = dragonbones.toSpine(ske, tex); // data already
 
 ### `spriter`
 
-| Function | What it does |
-| --- | --- |
+| Function                                                          | What it does                                                                                                                                                                     |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `toSpine(source, images, { name?, entity?, maxSize?, padding? })` | `source` is SCML text or parsed SCON; `images` is a record or a function from the file path in the Spriter file to an `image.RgbaImage`. The images are packed into atlas pages. |
-| `convertFile(path, { outDir?, indent?, entity? })` | Reads the PNGs referenced by the file, relative to it. |
-| `is(input)` | Whether SCML text or parsed SCON is Spriter data. |
+| `convertFile(path, { outDir?, indent?, entity? })`                | Reads the PNGs referenced by the file, relative to it.                                                                                                                           |
+| `is(input)`                                                       | Whether SCML text or parsed SCON is Spriter data.                                                                                                                                |
 
 Mapped: entity, bones, sprites (as a bone and a slot each), file switches, pivots, alpha, z order, events, looping, spin direction and curves (instant, linear, quadratic, cubic; quartic and quintic are approximated, with a warning). Not mapped, each with a warning: sub-entities, boxes, points, variables, character maps, sounds, tags, and parent changes between keys.
 
 ### `aseprite`
 
-| Function | What it does |
-| --- | --- |
-| `toSpine(bytes, { name?, maxSize?, padding? })` | Every visible image layer becomes a slot on a `root` bone, every distinct cel an attachment, each tag an animation (forward, reverse, ping-pong) that swaps attachments at the frame durations. Without tags there is one `default` animation. |
-| `convertFile(path, { outDir?, indent?, maxSize?, padding? })` | Writes the JSON, the atlas and the page PNGs. |
-| `is(bytes)` | Whether the bytes are an Aseprite file. |
+| Function                                                      | What it does                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toSpine(bytes, { name?, maxSize?, padding? })`               | Every visible image layer becomes a slot on a `root` bone, every distinct cel an attachment, each tag an animation (forward, reverse, ping-pong) that swaps attachments at the frame durations. Without tags there is one `default` animation. |
+| `convertFile(path, { outDir?, indent?, maxSize?, padding? })` | Writes the JSON, the atlas and the page PNGs.                                                                                                                                                                                                  |
+| `is(bytes)`                                                   | Whether the bytes are an Aseprite file.                                                                                                                                                                                                        |
 
 Layer opacity and the normal, multiply, screen and addition blends are kept; other blend modes, tilemap layers, cel z-index and tag repeat counts are not, each with a warning.
 
@@ -74,11 +74,11 @@ Layer opacity and the normal, multiply, screen and addition blends are kept; oth
 
 Spine-style data: JSON text, a parsed object or `.skel` bytes.
 
-| Function | What it does |
-| --- | --- |
-| `convert(input, { version?, format?, pretty? })` | Converts to another `version` (`3.5` to `4.3`) and/or `format` (`"json"` or `"binary"`). Returns `{ data, report, lossCount }`: the bytes, what was changed and the number of entries that lost data. Without options the source's version and format are kept. |
-| `convertFile(file, { version?, format?, pretty?, outDir? })` | Same for a file; writes `<name>.json` or `<name>.skel`. Throws instead of overwriting the input. |
-| `detect(input)` | `{ format, version, major, minor, patch }`; `format` is `"unknown"` for anything else. |
+| Function                                                     | What it does                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `convert(input, { version?, format?, pretty? })`             | Converts to another `version` (`3.5` to `4.3`) and/or `format` (`"json"` or `"binary"`). Returns `{ data, report, lossCount }`: the bytes, what was changed and the number of entries that lost data. Without options the source's version and format are kept. |
+| `convertFile(file, { version?, format?, pretty?, outDir? })` | Same for a file; writes `<name>.json` or `<name>.skel`. Throws instead of overwriting the input.                                                                                                                                                                |
+| `detect(input)`                                              | `{ format, version, major, minor, patch }`; `format` is `"unknown"` for anything else.                                                                                                                                                                          |
 
 ```ts
 await spine.convertFile("raw/hero.json", { format: "binary", version: "4.3", outDir: "public" }); // -> hero.skel
@@ -90,11 +90,11 @@ JSON is the fastest format to read in JavaScript (the browser parser is native) 
 
 ### `atlas`
 
-| Function | What it does |
-| --- | --- |
-| `convert(text, { to, from? })` | Converts an atlas description between `spine`, `texturepacker` (alias `pixi`), `texturepacker-array`, `starling`, `cocos`, `aseprite` and `aseprite-array`. `from` is detected when omitted. Returns `{ text, warnings }`. |
-| `detect(text)` | The format name, or `null`. |
-| `pack(inputs, { name?, maxSize?, padding? })` | Packs `{ name, image }` entries into PNG pages and writes the Spine `.atlas` text: `{ atlas, pages }`. |
+| Function                                      | What it does                                                                                                                                                                                                               |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `convert(text, { to, from? })`                | Converts an atlas description between `spine`, `texturepacker` (alias `pixi`), `texturepacker-array`, `starling`, `cocos`, `aseprite` and `aseprite-array`. `from` is detected when omitted. Returns `{ text, warnings }`. |
+| `detect(text)`                                | The format name, or `null`.                                                                                                                                                                                                |
+| `pack(inputs, { name?, maxSize?, padding? })` | Packs `{ name, image }` entries into PNG pages and writes the Spine `.atlas` text: `{ atlas, pages }`.                                                                                                                     |
 
 The libraries behind it are `@flighthq/spritesheet-formats` (parsing and serializing) and the Spine `.atlas` reader and writer vendored from Rigby2D.
 
@@ -119,16 +119,16 @@ export default {
 };
 ```
 
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `target` | `"spine"` | Format every recognised skeleton is converted to: `"spine"` or `"rigby2d"` (both write the Spine-style JSON and atlas). Any other value throws when the pipe is created. |
-| `sources` | all | Which source formats to convert: `"dragonbones"`, `"spriter"`, `"aseprite"`. |
-| `armatureName` | the main armature | DragonBones: armature to convert when a file has several. |
-| `entity` | the first one | Spriter: entity to convert. |
-| `indent` | `0` | Spaces used to indent the written JSON; `0` writes it compact. |
+| Option         | Default           | Meaning                                                                                                                                                                  |
+| -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `target`       | `"spine"`         | Format every recognised skeleton is converted to: `"spine"` or `"rigby2d"` (both write the Spine-style JSON and atlas). Any other value throws when the pipe is created. |
+| `sources`      | all               | Which source formats to convert: `"dragonbones"`, `"spriter"`, `"aseprite"`.                                                                                             |
+| `armatureName` | the main armature | DragonBones: armature to convert when a file has several.                                                                                                                |
+| `entity`       | the first one     | Spriter: entity to convert.                                                                                                                                              |
+| `indent`       | `0`               | Spaces used to indent the written JSON; `0` writes it compact.                                                                                                           |
 
-| Tag | Use |
-| --- | --- |
+| Tag  | Use                                            |
+| ---- | ---------------------------------------------- |
 | `nc` | Leaves the file as it is: `hero_ske{nc}.json`. |
 
 A DragonBones file without its `_tex.json` is left as it is. Types: `SkeletonOptions`, `SkeletonTags`.
