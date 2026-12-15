@@ -2,7 +2,7 @@
   "name": "skeleton-converter",
   "description": "Node converter for 2D skeleton animation files (DragonBones, Spriter, Aseprite, Spine versions and formats, texture atlases) to Spine-style JSON + atlas, readable by Rigby2D and Spine runtimes, with an AssetPack plugin submodule",
   "version": "0.1.0",
-  "license": "LGPL-2.1",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
